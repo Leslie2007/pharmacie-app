@@ -240,7 +240,7 @@ donnees_de_la_semaine_calculee = calcule_marge(donnees_de_la_semaine)
 alertes_de_la_semaine = detecteur.analyser_donnees(donnees_de_la_semaine_calculee)
 #AJOUT DES ALERTES DE PEREMPTION
 alertes_de_la_semaine.update(alertes_peremption(donnees_de_la_semaine_calculee))
-st.title(" =========RAPPORT DE LA SEMAINE==========")
+st.title(" RAPPORT DE LA SEMAINE")
 st.subheader("Données analysées")
 st.dataframe(donnees_de_la_semaine_calculee)
 
