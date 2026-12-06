@@ -173,14 +173,14 @@ class DetecteurAnomalies:
 if __name__=="__main__":
 
     # DONNEES HABITUELLES
-    np.random.seed(42)
-    historique=pd.DataFrame(
-         {
-            "prix_achat":[6.5]*100,
-            "prix_vente":[10.0]*100,
-            "stock_depart":[70]*100,
-            "ventes": np.random.normal(loc=20, scale=3, size=100),
-            "stock_reel": [ 70-v-np.random.normal(1,0.5) for v in range(100)],})
+    ventes = np.random.normal(loc=20, scale=3, size=100).round()
+historique = pd.DataFrame({
+    "prix_achat": [650]*100,
+    "prix_vente": np.random.choice([1000, 1100, 1200], size=100),
+    "stock_depart": [70]*100,
+    "ventes": ventes,
+    "stock_reel": 70 - ventes - np.random.normal(1, 0.5, size=100).round(),
+})
     
     # DETERMINATION DES DONNEES HABITUELLES
     historique=mettre_a_jour_stocks(historique)
@@ -197,16 +197,15 @@ if __name__=="__main__":
     st.dataframe(donnees_de_la_semaine)
 
     #COMPARAISONS DES DONNEES HABITUELLES ET DE LA SEMAINES ET MISE EN PLACE DES ALERTES
-    if alertes_de_la_semaine:
-        st.subheader("ALERTES DETECTEES")
-        for categorie, liste_alertes in alertes_de_la_semaine.items():
-            if liste_alertes:
-                st.markdown(f"### {categorie}")
-                for alerte in liste_alertes:
-                    st.warning(alerte)
-    else:
-        st.success(f"{categorie}:Rien à signaler, tout est normal!")
-    
+   if any(alertes_de_la_semaine.values()):
+    st.subheader("ALERTES DÉTECTÉES")
+    for categorie, liste_alertes in alertes_de_la_semaine.items():
+        if liste_alertes:
+            st.markdown(f"### {categorie}")
+            for alerte in liste_alertes:
+                st.warning(alerte)
+else:
+    st.success("Rien à signaler, tout est normal !")
     
 
 
