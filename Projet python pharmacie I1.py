@@ -234,6 +234,62 @@ historique_calcule = calcule_marge(historique)
 detecteur = DetecteurAnomalies(seuil_zscore=2.0)
 detecteur.entrainer(historique_calcule)
 
+ GESTION DES MEDICAMENTS (barre latérale) : ajouter, retirer, modifier les stocks
+if "medicaments" not in st.session_state:
+    st.session_state["medicaments"] = donnees_de_la_semaine
+
+st.sidebar.header("GESTION DES MEDICAMENTS")
+onglet_ajout, onglet_retrait, onglet_stock = st.sidebar.tabs(["Ajouter", "Retirer", "Modifier le stock"])
+
+# AJOUT D'UN MEDICAMENT
+with onglet_ajout:
+    with st.form("form_ajout_medicament"):
+        med_nom = st.text_input("Nom du médicament")
+        med_prix_achat = st.number_input("Prix d'achat", min_value=0, step=100)
+        med_prix_vente = st.number_input("Prix de vente", min_value=0, step=100)
+        med_stock_depart = st.number_input("Stock de départ", min_value=0, step=1)
+        med_ventes = st.number_input("Ventes de la semaine", min_value=0, step=1)
+        med_stock_reel = st.number_input("Stock réel", min_value=0, step=1)
+        med_date_peremption = st.date_input("Date de péremption")
+        ajoute_med = st.form_submit_button("Ajouter")
+        if ajoute_med:
+            st.session_state["medicaments"], ok_med = ajouter_medicament(
+                st.session_state["medicaments"], med_nom, med_prix_achat, med_prix_vente,
+                med_stock_depart, med_ventes, med_stock_reel, med_date_peremption.isoformat()
+            )
+            if ok_med:
+                st.success("Médicament ajouté.")
+            else:
+                st.error("Nom vide ou médicament déjà existant.")
+
+# RETRAIT D'UN MEDICAMENT
+with onglet_retrait:
+    if st.session_state["medicaments"].empty:
+        st.info("Aucun médicament en stock.")
+    else:
+        med_a_retirer = st.selectbox("Médicament à retirer", st.session_state["medicaments"]["produit"], key="select_retrait")
+        if st.button("Retirer"):
+            st.session_state["medicaments"] = supprimer_medicament(st.session_state["medicaments"], med_a_retirer)
+            st.rerun()
+
+# MODIFICATION DU STOCK
+with onglet_stock:
+    if st.session_state["medicaments"].empty:
+        st.info("Aucun médicament en stock.")
+    else:
+        med_a_modifier = st.selectbox("Médicament à modifier", st.session_state["medicaments"]["produit"], key="select_modif_stock")
+        ligne = st.session_state["medicaments"].loc[st.session_state["medicaments"]["produit"] == med_a_modifier].iloc[0]
+        with st.form("form_modif_stock"):
+            nouveau_depart = st.number_input("Stock de départ", min_value=0, step=1, value=int(ligne["stock_depart"]), key=f"depart_{med_a_modifier}")
+            nouvelles_ventes = st.number_input("Ventes de la semaine", min_value=0, step=1, value=int(ligne["ventes"]), key=f"ventes_{med_a_modifier}")
+            nouveau_reel = st.number_input("Stock réel", min_value=0, step=1, value=int(ligne["stock_reel"]), key=f"reel_{med_a_modifier}")
+            modifie_stock = st.form_submit_button("Modifier")
+            if modifie_stock:
+                st.session_state["medicaments"] = modifier_stock(
+                    st.session_state["medicaments"], med_a_modifier, nouveau_depart, nouvelles_ventes, nouveau_reel
+                )
+                st.success("Stock modifié.")
+
 # DETERMINATION DES DONNEES DE LA SEMAINES
 donnees_de_la_semaine = mettre_a_jour_stocks(donnees_de_la_semaine)
 donnees_de_la_semaine_calculee = calcule_marge(donnees_de_la_semaine)
