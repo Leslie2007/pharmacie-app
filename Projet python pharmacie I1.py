@@ -291,7 +291,7 @@ with onglet_stock:
                 st.success("Stock modifié.")
 
 # DETERMINATION DES DONNEES DE LA SEMAINES
-donnees_de_la_semaine = mettre_a_jour_stocks(donnees_de_la_semaine)
+donnees_de_la_semaine = mettre_a_jour_stocks(st.session_state["medicaments"])
 donnees_de_la_semaine_calculee = calcule_marge(donnees_de_la_semaine)
 alertes_de_la_semaine = detecteur.analyser_donnees(donnees_de_la_semaine_calculee)
 #AJOUT DES ALERTES DE PEREMPTION
